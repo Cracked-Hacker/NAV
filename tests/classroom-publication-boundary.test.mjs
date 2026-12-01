@@ -3,14 +3,13 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 
-// Source may contain unpublished authoring work. Only the exact packaged
-// artifact is a public release. This test runs the same packager as Netlify.
+// Check the public source tree and the artifact produced by Netlify's packager.
 test("Netlify public artifact never includes an unapproved Classroom product", () => {
   execFileSync(process.execPath, ["scripts/package-site.mjs"], { cwd: process.cwd(), stdio: "pipe" });
   // A finished-only Netlify bundle does not protect data committed to the public source tree.
   const allFiles = dir => readdirSync(dir,{withFileTypes:true}).flatMap(item => {
     const path = dir + "/" + item.name;
-    return item.isDirectory() ? allFiles(path) : item.isFile() ? [path] : [];
+    return item.isDirectory() ? allFiles(path) : [path];
   });
   assert.deepEqual(allFiles("classroom").sort(), ["classroom/index.html"],
     "only the public Classroom information page may remain in public GitHub source");
@@ -19,7 +18,8 @@ test("Netlify public artifact never includes an unapproved Classroom product", (
   assert.ok(existsSync(root + "/account/auth.html"), "NAV sign-in remains available");
   const landing = readFileSync(root + "/classroom/index.html", "utf8");
   assert.match(landing, /Private beta access/i);
-  assert.match(landing, /Private testing is in development\./i);
+  assert.match(landing, /(?:NAV Classroom is still in development|Private testing is not open yet)\./i);
+  assert.match(landing, /not open for testing or sale yet/i);
   assert.match(landing, /Ask about future testing/);
   assert.match(landing, /href="\.\.\/contact\.html"/);
   assert.doesNotMatch(landing, /Enter your tester code|nav-coach-app-eight\.vercel\.app\/beta/i);

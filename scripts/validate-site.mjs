@@ -2,12 +2,11 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { resolve, dirname, normalize, join, sep, extname } from "node:path";
 import {PUBLIC_RELEASE_FILES} from "./public-release-manifest.mjs";
 
-// This validates the FINISHED-ONLY public artifact, not that every file in
-// GitHub (including development source) is public or release-ready.
+// Validate the approved public artifact and the Classroom source boundary.
 const failures = [];
 const required = [
  "index.html","nav-coach.html","coaching.html","coach-nate.html",
- "resume.html","research.html","science.html","resources.html","about.html",
+ "research.html","science.html","resources.html","about.html",
  "contact.html","terms.html","privacy.html","disclaimer.html",
  "accessibility.html","404.html","account/auth.html","account/index.html",
  "classroom/index.html","style.css","robots.txt","sitemap.xml"
@@ -16,6 +15,9 @@ const mustExist = path => {if (!existsSync(path)) failures.push(path+": missing 
 for (const p of required) mustExist(p);
 const root = process.cwd();
 const publishable = new Set(PUBLIC_RELEASE_FILES);
+if(publishable.has("resume.html") || existsSync("resume.html"))failures.push("resume.html: retired résumé page must not be a public artifact or retained source");
+const resumePdf="assets/pdf/Nathan_Holochwost_Resume_2026-11.pdf";
+if(!publishable.has(resumePdf)||!existsSync(resumePdf)||statSync(resumePdf).size<1000)failures.push("PDF résumé missing from approved public release");
 if(publishable.size!==PUBLIC_RELEASE_FILES.length)failures.push("public-release-manifest: duplicate entries");
 if(!publishable.has("classroom/index.html"))failures.push("public-release-manifest: missing beta information entry");
 // The public repository itself is readable. A Netlify manifest cannot hide unpublished source.
@@ -25,7 +27,7 @@ function inspectPublicClassroomSource(dir) {
   for (const item of readdirSync(dir,{withFileTypes:true})) {
     const path = dir + "/" + item.name;
     if(item.isDirectory()) inspectPublicClassroomSource(path);
-    else if(item.isFile() && !publicClassroomSource.has(path))
+    else if(!item.isFile() || !publicClassroomSource.has(path))
       failures.push("public repository contains unreleased Classroom source: "+path);
   }
 }
@@ -40,8 +42,12 @@ const blockedCopy=[
  [/HIPAA compliant/gi,"unsupported HIPAA claim"],
  [/FDA approved/gi,"unsupported FDA approval"],
  [/guaranteed results/gi,"guaranteed results"],
- [/Client Testimonial \(Placeholder\)/gi,"placeholder testimonial"]
-];
+ [/Client Testimonial \(Placeholder\)/gi,"placeholder testimonial"],
+ [/\bowner[- ]provided (?:certificate|resume|r[eé]sum[eé]|document|photo)\b/gi,"internal provenance label"],
+ [/\bthe approved (?:resume|r[eé]sum[eé]|CV|certificate)\b/gi,"internal approval wording"],
+ [/\bas listed on (?:the |my )?(?:poster|resume|r[eé]sum[eé])\b/gi,"unnecessary source narration"],
+ [/\bunlock your potential\b|\bseamless experience\b|\brevolutioniz(?:e|ing) (?:fitness|coaching)\b/gi,"generic marketing filler"]
+]
 for(const p of visibleHtml){
  const html=readFileSync(p,"utf8");
  if(!/<meta\s+name=["']viewport["']/i.test(html))failures.push(p+": viewport missing");
@@ -83,10 +89,22 @@ for(const media of ["assets/coach-nate-squat-9099-silent.mp4","assets/coach-nate
   failures.push("Approved Coach Nate gallery asset missing: "+media);
 }
 const coach=readFileSync("coach-nate.html","utf8");
+if(!publishable.has("assets/lacrosse-gallery.avif")||!existsSync("assets/lacrosse-gallery.avif")||statSync("assets/lacrosse-gallery.avif").size<8000)
+ failures.push("Owner-supplied lacrosse image collection missing from finished-only release");
+if(!coach.includes('id="lacrosse"')||(coach.match(/class="lacrosse-photo lacrosse-photo--/g)||[]).length!==6)
+ failures.push("Coach Nate missing six-image lacrosse gallery");
 if(!coach.includes('src="assets/coach-nate-strength-showcase-muted.mp4"')||!coach.includes('poster="assets/coach-nate-strength-showcase-poster.webp"')||!coach.includes('controls muted playsinline'))
  failures.push("Coach Nate silent video source, poster, or muted playback missing");
-for(const proof of ["Cycling of Ethanol and Acetaldehyde in Estuarine Waters","B.S. Kinesiology","B.A. Biology","10.1007/s10560-024-01000-y"])
- if(!coach.includes(proof))failures.push("Coach Nate research evidence missing: "+proof);
+for(const proof of ["B.S. Kinesiology","B.A. Biology"]){
+ if(!coach.includes(proof))failures.push("Coach Nate education credentials missing: "+proof);
+}
+const research=readFileSync("research.html","utf8");
+for(const proof of ["Cycling of Ethanol and Acetaldehyde in Estuarine Waters","10.1007/s10560-024-01000-y","Research shadowing at UW","SoundBio Lab"]){
+ if(!research.includes(proof))failures.push("Research page evidence missing: "+proof);
+}
+for(const img of ["assets/coach-nate-acs-conference.webp","assets/coach-nate-lab-bench.webp"]){
+ if(!research.includes('src="'+img+'"')||coach.includes('src="'+img+'"'))failures.push("Research asset must appear only on Research: "+img);
+}
 for(const media of ["assets/coach-nate-squat-9099-silent.mp4","assets/coach-nate-squat-9099-poster.webp","assets/coach-nate-squat-9078-silent.mp4","assets/coach-nate-squat-9078-poster.webp","assets/coach-nate-squat-8279-silent.mp4","assets/coach-nate-squat-8279-poster.webp"]){
  if(!coach.includes('assets/'+media.split('/').pop())) failures.push("Coach Nate gallery missing reference: "+media);
 }
@@ -97,4 +115,4 @@ if(failures.length){
  console.error("NAV finished-only public release gate FAILED:",failures.join("\n- "));
  process.exit(1);
 }
-console.log(`NAV finished-only public release gate PASS (${visibleHtml.length} public HTML pages, unpublished coursework excluded, verified source bank audited)`);
+console.log(`NAV finished-only public release gate PASS (${visibleHtml.length} public HTML pages, Classroom information page only)`);

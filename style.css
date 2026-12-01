@@ -41,6 +41,7 @@ h1,h2,h3{overflow-wrap:anywhere}
 .nav-dropdown summary::after{content:"⌄";margin-left:.45em}
 .nav-dropdown-panel{display:grid;gap:3px;min-width:210px;padding:10px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
 .desktop-nav .nav-dropdown-panel{position:absolute;top:calc(100% + 10px);left:0;z-index:80}
+.desktop-nav > .nav-dropdown:last-child .nav-dropdown-panel{left:auto;right:0}
 .nav-dropdown-panel a{display:block;padding:10px 12px;border-radius:8px;text-decoration:none;white-space:nowrap}
 .nav-dropdown-panel a:hover,.nav-dropdown-panel a:focus-visible{background:var(--paper)}
 .nav-home-hero{padding:clamp(70px,9vw,145px) 0 130px;max-width:1100px}
@@ -65,3 +66,98 @@ h1,h2,h3{overflow-wrap:anywhere}
 .coaching-lesson strong+span{margin-top:.25rem;font-size:.9rem}
 .profile-jumps{margin:1.5rem 0 0}
 .profile-jumps .card-link{padding:1rem 1.25rem;min-height:0}
+
+
+/* Study Tools: expanded options retain NAV's existing visual system. */
+.study-options{margin-top:1.25rem}
+.study-options>summary{display:inline-flex;cursor:pointer;list-style:none}
+.study-options>summary::-webkit-details-marker{display:none}
+.study-options>summary::after{content:"⌄";margin-left:.65rem}
+.study-options[open]>summary::after{content:"⌃"}
+.study-options-panel{margin-top:1.1rem;padding:1.2rem;border:1px solid var(--line);border-radius:16px;background:var(--paper)}
+.study-options-panel>h3,.study-price h3{margin:.1rem 0 .75rem}
+.study-option-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:.8rem}
+.study-option{min-width:0;padding:1rem;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.study-option h4{margin:0 0 .5rem;font-size:1.05rem}
+.study-option p{margin:.45rem 0 .75rem}
+.study-option-status{font-size:.9rem;color:var(--muted)}
+.study-price{border-top:1px solid var(--line);margin-top:1.2rem;padding-top:1.2rem}
+.study-price-controls{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin:.5rem 0}
+.study-price-controls input{width:min(100%,360px);accent-color:var(--ink)}
+.study-price-controls output{font-size:1.5rem;font-weight:850;font-variant-numeric:tabular-nums;color:var(--ink)}
+.study-price label{font-weight:750}
+.study-options a:focus-visible,.study-options summary:focus-visible,.study-price input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@media(max-width:960px){.study-option-grid{grid-template-columns:1fr}}
+
+.study-option .button{max-width:100%;white-space:normal;text-align:center}
+.study-download-links{margin:.5rem 0;padding-left:1.3rem}
+.study-download-links li{margin:.35rem 0;overflow-wrap:anywhere}
+
+/* Compact Study Tools actions: download first, optional Venmo immediately below. */
+.study-download-actions{display:grid;gap:.6rem;max-width:18rem;margin:.8rem 0}
+.study-download-actions>.button{width:100%}
+.study-contribution{margin-top:.9rem}
+.study-contribution>label{font-weight:750;font-size:.92rem}
+.study-contribution .study-price-controls{margin:.35rem 0}
+.study-contribution .study-price-controls output{font-size:1.1rem}
+.study-contribution p{margin:.2rem 0 0}
+
+/* Optional contributions: quick slider plus uncapped custom amount. */
+.study-contribution .study-price-controls{gap:.6rem;flex-wrap:wrap}
+.study-contribution .study-price-controls input[type="range"]{flex:1 1 10rem;min-width:7rem;max-width:18rem}
+.study-custom-amount{display:inline-flex;align-items:center;gap:.1rem;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 .55rem;font-weight:700;color:var(--ink)}
+.study-contribution .study-custom-amount input[type="number"]{width:5.5rem;min-width:0;padding:.48rem .2rem;border:0;background:transparent;color:var(--ink);font:inherit;font-variant-numeric:tabular-nums}
+.study-copy-amount{border:0;background:transparent;color:var(--blue);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:.16rem;cursor:pointer;padding:.45rem .25rem}
+.study-contribution .study-price-controls :is(input,button):focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+
+/* Learning Resources: one compact category for flashcards, atlas, and guide. */
+.nav-product-grid #study-tools{grid-column:1 / -1}
+#study-tools>h2{padding-bottom:.85rem;margin-bottom:1.5rem;border-bottom:1px solid var(--line)}
+.study-tool-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,2.2vw,2rem)}
+.study-tool-item{min-width:0}
+.study-tool-item+.study-tool-item{border-left:1px solid var(--line);padding-left:clamp(1rem,3vw,2.5rem)}
+.study-tool-item h3{margin:.15rem 0 .75rem;font-size:1.35rem;line-height:1.25}
+@media(max-width:1100px){.study-tool-grid{grid-template-columns:1fr}.study-tool-item+.study-tool-item{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:1.5rem}}
+
+/* Blinnergy: one original-source review link; no third-party text is republished. */
+.blinnergy-location{margin:1rem 0 .6rem;font-size:.88rem;font-weight:700;line-height:1.45}
+.blinnergy-location a{color:var(--blue);text-underline-offset:.16em;overflow-wrap:anywhere}
+.blinnergy-reviews{min-width:0;margin:1rem 0 .7rem;padding:.8rem 0 .4rem;border-top:1px solid var(--line)}
+.blinnergy-review-summary{display:flex;align-items:center;flex-wrap:wrap;gap:.2rem .5rem;line-height:1.45}
+.blinnergy-review-summary strong{font-size:.95rem;font-weight:800}
+.blinnergy-review-stars{color:#b88325;font-size:.95rem;letter-spacing:.02em;white-space:nowrap}
+.blinnergy-review-count{font-size:.83rem;font-weight:700;white-space:nowrap}
+.blinnergy-review-source-link{display:inline-block;margin-top:.25rem;font-size:.78rem;font-weight:600;color:var(--blue);text-decoration:underline;text-underline-offset:.17em}
+
+/* Exos @ Google: factual workplace identification, not unapproved corporate logos. */
+.exos-gfit-label{margin:1rem 0 0;padding-top:.75rem;border-top:1px solid var(--line);font-size:.78rem;font-weight:800;line-height:1.5;color:var(--muted)}
+.exos-gfit-label span{padding-inline:.18rem;font-weight:600}
+
+/* Keep the Blinnergy service card within the 320px mobile grid. */
+#booking .grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#booking .grid-3>.card{min-width:0}
+@media(max-width:980px){#booking .grid-3{grid-template-columns:minmax(0,1fr)}}
+
+
+
+/* EXOS card Easter egg: all effects are user-triggered, local, and reset after 11 seconds. */
+.exos-card{position:relative;display:flex;flex-direction:column;min-width:0;isolation:isolate}
+.exos-card.exos-in-chaos{overflow:hidden}
+.exos-easter-egg{position:relative;z-index:4;margin-top:auto;padding-top:22px;display:flex;justify-content:flex-start}
+.exos-boom-button{border:1px solid #8c1720;border-radius:12px;background:#b51f2a;color:#fff;padding:11px 15px;min-height:46px;font-size:.84rem;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #7b1421;transition:background-color .16s ease,transform .16s ease}
+.exos-boom-button:hover:not(:disabled){background:#8f1420}
+.exos-boom-button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #7b1421}
+.exos-boom-button:focus-visible{outline:3px solid #007ac8;outline-offset:4px}
+.exos-boom-button:disabled{opacity:1;cursor:default;font-variant-numeric:tabular-nums;min-width:180px}
+.exos-card.exos-in-chaos [data-exos-fall]{opacity:0}
+.exos-word-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3;border-radius:inherit}
+.exos-falling-word{display:block;position:absolute;white-space:nowrap;pointer-events:none;user-select:none;will-change:transform;transform-origin:center}
+.exos-blast-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:2100}
+.exos-blast-core,.exos-blast-spark{position:absolute;left:var(--exos-blast-x);top:var(--exos-blast-y);pointer-events:none}
+.exos-blast-core{width:min(75vw,430px);height:min(75vw,430px);border-radius:50%;background:radial-gradient(circle,#fffbe4 0%,#ffd344 19%,#fa5822 42%,rgba(204,34,16,.5) 62%,transparent 71%);animation:exos-blast 1.2s ease-out forwards}
+.exos-blast-spark{width:10px;height:10px;border-radius:4px;box-shadow:0 0 9px rgba(255,97,25,.35);animation:exos-spark 1.18s ease-out var(--exos-delay) forwards}
+body.exos-screen-shaking>:not(.exos-blast-layer){animation:exos-shake .98s ease-in-out 1}
+@keyframes exos-blast{0%{opacity:.95;transform:translate(-50%,-50%) scale(.08)}35%{opacity:1;transform:translate(-50%,-50%) scale(.75)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}}
+@keyframes exos-spark{0%{opacity:1;transform:translate(-50%,-50%) translate(0,0) scale(1.2)}100%{opacity:0;transform:translate(-50%,-50%) translate(var(--exos-dx),var(--exos-dy)) scale(.1)}}
+@keyframes exos-shake{0%,100%{transform:translate(0,0)}10%{transform:translate(5px,-3px)}20%{transform:translate(-6px,4px)}30%{transform:translate(5px,3px)}40%{transform:translate(-5px,-3px)}50%{transform:translate(4px,2px)}60%{transform:translate(-3px,3px)}70%{transform:translate(3px,-2px)}80%{transform:translate(-2px,1px)}90%{transform:translate(1px,-1px)}}
+@media(prefers-reduced-motion:reduce){.exos-boom-button{transition:none}.exos-boom-button:active{transform:none}.exos-blast-layer,body.exos-screen-shaking>:not(.exos-blast-layer){animation:none}}

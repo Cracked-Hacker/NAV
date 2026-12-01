@@ -3,7 +3,7 @@ import process from "node:process";
 
 const failures = [];
 const root = process.cwd();
-const keyPages = ["index.html", "nav-coach.html", "coaching.html", "science.html", "resources.html", "about.html", "contact.html", "coach-nate.html", "resume.html", "research.html"];
+const keyPages = ["index.html", "nav-coach.html", "coaching.html", "science.html", "resources.html", "about.html", "contact.html", "coach-nate.html", "research.html"];
 const canonicalBase = "https://coach-nate.netlify.app/";
 const appUrl = "https://nav-coach-app-eight.vercel.app/auth?mode=login";
 
@@ -35,18 +35,38 @@ for (const page of keyPages) {
   requireMatch(page, html, new RegExp(appUrl.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), "missing canonical NAV Coach sign-in route");
 }
 
+// The four approved essays belong on Coach Nate; About NAV retains a link to them.
+const aboutCompany = text("about.html");
+const coachStories = text("coach-nate.html");
+const essayDetails = [...coachStories.matchAll(/<details class="essay-disclosure"(?:\s[^>]*)?>([\s\S]*?)<\/details>/g)];
+if (essayDetails.length !== 4) failures.push("coach-nate.html: expected four collapsed personal essays");
+if (!aboutCompany.includes('href="coach-nate.html#my-story"')) failures.push("about.html: missing link to Coach Nate personal essays");
+if (aboutCompany.includes('class="essay-disclosure"') || aboutCompany.includes('id="experience-heading"')) failures.push("about.html: personal essays must not be duplicated on company page");
+if (!coachStories.includes('<section id="my-story"') || !coachStories.includes('<h2 id="story-heading">My story</h2>')) failures.push("coach-nate.html: story anchor or heading missing");
+for (const [index, match] of essayDetails.entries()) {
+  if (!/<summary>.*Read more.*Read less.*<\/summary>/s.test(match[1]))
+    failures.push(`coach-nate.html: essay ${index + 1} lacks a functional Read more/Read less summary`);
+  if ((match[1].match(/<p>/g) || []).length < 10)
+    failures.push(`coach-nate.html: essay ${index + 1} appears truncated`);
+}
+for (const phrase of ["There is one day I will never forget", "my father and sister", "… but it’s still really cool to lift a lot of weight", "I derived a pixel-based conversion factor", "American Chemical Society National Meeting", "Child and Adolescent Social Work Journal", "I will never forget the tears of joy I shed", "I\u0027m not a drill sergeant. I\u0027m a teacher."]) {
+  if (!coachStories.includes(phrase))
+    failures.push("coach-nate.html: approved personal story text missing: " + phrase);
+}
+
 const home = text("index.html");
 requireMatch("index.html", home, /human coaching|personal coaching|I want coaching/i, "homepage must offer human coaching");
-requireMatch("index.html", home, /Use NAV Coach/i, "homepage must offer a coaching-app path");
-requireMatch("index.html", home, /Explore products/i, "homepage must offer a products path");
+requireMatch("index.html", home, /I’m a coach/i, "homepage must offer a coach path");
+requireMatch("index.html", home, /href="products.html#study-tools"/i, "homepage must retain public learning resources");
 if ((home.match(/class="nav-home-action"/g) || []).length !== 3) failures.push("index.html: exactly three primary action cards are required");
-for (const route of ["coaching.html","nav-coach.html","products.html"]) {
+for (const route of ["coaching.html","nav-coach.html#coach-flow","contact.html#testing"]) {
   if (!home.includes('href="'+route+'"')) failures.push("index.html: missing primary journey "+route);
 }
 if (!/Prescription ≠ performance/i.test(home) && !/Prescription ≠ performance/i.test(text("nav-coach.html")) && !/Prescription ≠ performance/i.test(text("science.html")) && !/Prescription ≠ performance/i.test(text("resources.html"))) {
   failures.push("NAV public copy: prescribed and performed records must remain distinguished");
 }
 
+requireMatch("contact.html", text("contact.html"), /id="testing"/i, "software tester path needs a genuine contact destination");
 const product = text("nav-coach.html");
 requireMatch("nav-coach.html", product, /human coach in control/i, "missing human-coach-control positioning");
 requireMatch("nav-coach.html", product, /Open NAV Coach/i, "working app access must remain visible");
@@ -86,8 +106,18 @@ for (const id of ["login-form", "signup-form", "reset-form"]) {
 }
 if (!/noindex,nofollow/.test(accountEntry)) failures.push("account/auth.html: private account entry must be noindex");
 
-const resume = text("resume.html");
-if (!resume.includes("B.S. Kinesiology") || !resume.includes("B.A. Biology") || !resume.includes("10.1007/s10560-024-01000-y")) failures.push("resume.html: November 2026 résumé facts missing");
+const coachProfile = text("coach-nate.html");
+const resumePdf = "assets/pdf/Nathan_Holochwost_Resume_2026-11.pdf";
+for(const detail of ["B.S. in Kinesiology","B.A. in Biology"]){
+ if(!coachProfile.includes(detail))failures.push("coach-nate.html: educational background missing: "+detail);
+}
+const researchProfile=text("research.html");
+for(const detail of ["10.1007/s10560-024-01000-y","Cycling of Ethanol and Acetaldehyde in Estuarine Waters","Research shadowing at UW","SoundBio Lab"]){
+ if(!researchProfile.includes(detail))failures.push("research.html: research evidence missing: "+detail);
+}
+if(!coachProfile.includes('href="'+resumePdf+'" target="_blank" rel="noopener noreferrer" type="application/pdf">View Resume</a>'))failures.push("coach-nate.html: missing direct PDF View Resume button");
+if(!existsSync(resumePdf))failures.push("Public PDF résumé asset missing");
+if(existsSync("resume.html"))failures.push("Retired résumé HTML page remains in source");
 
 const prohibitedClaims = [
   [/scientifically proven/gi, "unsupported 'scientifically proven' claim"],
@@ -109,7 +139,7 @@ if (!robots.includes(`Sitemap: ${canonicalBase}sitemap.xml`)) failures.push("rob
 // Permit crawlers to see the explicit noindex on the beta landing; robots blocking it would hide that directive.
 const sitemap = text("sitemap.xml");
 if (sitemap.includes(`${canonicalBase}classroom/`)) failures.push("sitemap.xml: unreleased Classroom must not be indexed");
-for (const route of ["nav-coach.html", "coach-nate.html", "resume.html", "research.html", "coaching.html", "science.html", "resources.html", "about.html", "contact.html", "terms.html", "privacy.html", "disclaimer.html"]) {
+for (const route of ["nav-coach.html", "coach-nate.html", "research.html", "coaching.html", "science.html", "resources.html", "about.html", "contact.html", "terms.html", "privacy.html", "disclaimer.html"]) {
   if (!sitemap.includes(`<loc>${canonicalBase}${route}</loc>`)) failures.push(`sitemap.xml: missing ${route}`);
 }
 
