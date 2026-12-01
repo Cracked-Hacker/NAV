@@ -1,10 +1,8 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { resolve, dirname, normalize, join, sep, extname } from "node:path";
-import "./validate-classroom-assessments.mjs";
 import {PUBLIC_RELEASE_FILES} from "./public-release-manifest.mjs";
 
-// This validates the FINISHED-ONLY public artifact, not that every file in
-// GitHub (including development source) is public or release-ready.
+// Validate the approved public artifact and the Classroom source boundary.
 const failures = [];
 const required = [
  "index.html","nav-coach.html","coaching.html","coach-nate.html",
@@ -22,6 +20,18 @@ const resumePdf="assets/pdf/Nathan_Holochwost_Resume_2026-11.pdf";
 if(!publishable.has(resumePdf)||!existsSync(resumePdf)||statSync(resumePdf).size<1000)failures.push("PDF résumé missing from approved public release");
 if(publishable.size!==PUBLIC_RELEASE_FILES.length)failures.push("public-release-manifest: duplicate entries");
 if(!publishable.has("classroom/index.html"))failures.push("public-release-manifest: missing beta information entry");
+// The public repository itself is readable. A Netlify manifest cannot hide unpublished source.
+// Preserve these files in the private NAV Coach archive before deleting from the public PR.
+const publicClassroomSource = new Set(["classroom/index.html"]);
+function inspectPublicClassroomSource(dir) {
+  for (const item of readdirSync(dir,{withFileTypes:true})) {
+    const path = dir + "/" + item.name;
+    if(item.isDirectory()) inspectPublicClassroomSource(path);
+    else if(!item.isFile() || !publicClassroomSource.has(path))
+      failures.push("public repository contains unreleased Classroom source: "+path);
+  }
+}
+if(existsSync("classroom")) inspectPublicClassroomSource("classroom");
 if([...publishable].some(p=>p.startsWith("classroom/")&&p!=="classroom/index.html"))
  failures.push("public-release-manifest: unpublished Classroom lessons must never ship");
 for(const file of publishable)mustExist(file);
@@ -105,4 +115,4 @@ if(failures.length){
  console.error("NAV finished-only public release gate FAILED:",failures.join("\n- "));
  process.exit(1);
 }
-console.log(`NAV finished-only public release gate PASS (${visibleHtml.length} public HTML pages, unpublished coursework excluded, verified source bank audited)`);
+console.log(`NAV finished-only public release gate PASS (${visibleHtml.length} public HTML pages, Classroom information page only)`);
