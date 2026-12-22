@@ -1,5 +1,5 @@
 [build]
-  command = "npm ci --ignore-scripts && npm run verify && npm audit --audit-level=high && npm run build"
+  command = "npm ci --ignore-scripts && npm ls ws --all && npm run verify && npm audit --audit-level=high && npm run build"
   publish = ".site-build"
 
 [build.environment]
