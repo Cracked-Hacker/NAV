@@ -19,7 +19,7 @@ test('homepage offers exactly three distinct, usable destinations',()=>{
  assert.doesNotMatch(doc.body.textContent,/enter your tester code|redeem a code|approved beta areas/i);
 });
 
-test('Learning Resources preserves the flashcard download, Venmo, and Quizlet password',()=>{
+test('Learning Resources preserves the flashcard download, Venmo, and optional Quizlet link without a shared password',()=>{
  const doc=documentFor('products.html');
  for(const id of ['nav-coach','study-tools','merch'])assert.ok(doc.getElementById(id),id);
  assert.equal(doc.getElementById('classroom'),null,'Unreleased Classroom must not be presented as a public product');
@@ -27,7 +27,7 @@ test('Learning Resources preserves the flashcard download, Venmo, and Quizlet pa
  assert.equal(learning.querySelector('h2').textContent.trim(),'Learning Resources');
  const study=doc.getElementById('muscle-cards');
  assert.ok(study.textContent.includes('379 flashcards covering muscle anatomy and basic kinesiology'));
- assert.ok(study.textContent.includes('Quizlet password: nate'));
+ assert.doesNotMatch(study.textContent,/Quizlet password\s*:/i);
  assert.ok(study.textContent.includes('Recommended contribution: $8'));
  assert.ok(study.textContent.includes('Free at $0'));
  const menu=study.querySelector('details#muscle-card-options');
