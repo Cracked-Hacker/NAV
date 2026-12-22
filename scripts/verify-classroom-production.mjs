@@ -97,7 +97,7 @@ for(let attempt=1;attempt<=15;attempt++){
     const productHtml=await productResponse.text();
     assert.ok(productHtml.includes('id="muscle-card-options"'),"View Options menu not deployed");
     assert.ok(productHtml.includes(">Download</a>"),"Full bundle direct download not advertised");
-    assert.ok(productHtml.includes("<code>nate</code>"),"Quizlet password missing from production");
+    assert.doesNotMatch(productHtml,/Quizlet password\s*:/i,"shared Quizlet password must not publish");
     assert.ok(productHtml.includes('href="https://venmo.com/u/Nate-Holochwost"'),"Venmo link missing");
     assert.ok(!productHtml.includes("Request files by email"),"Superseded email fulfillment is still live");
     // Ground every production digest in the exact checked-out commit, not stale fixed hashes.
