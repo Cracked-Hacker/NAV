@@ -60,7 +60,7 @@ test('My NAV education directs members to published resources without promising 
  const section=documentFor('account/index.html').querySelector('#education');
  assert.doesNotMatch(section.textContent,/open lessons|progress currently stays|account.synced completion|certification record/i);
  assert.match(section.textContent,/still in development|not yet available/i);
- assert.deepEqual([...section.querySelectorAll('a')].map(a=>a.getAttribute('href')),['../resources.html','../research.html']);
+ assert.deepEqual([...section.querySelectorAll('a')].map(a=>a.getAttribute('href')),['../products.html#study-tools','../resources.html','../research.html']);
 });
 
 test('research and account FAQ describe the actual available next steps',()=>{
